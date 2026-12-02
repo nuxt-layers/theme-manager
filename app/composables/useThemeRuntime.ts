@@ -1,3 +1,4 @@
+import { themeFailureMessage } from '../../shared/theme-errors'
 import type { RuntimeTheme } from '../../shared/theme-runtime'
 
 export const DEFAULT_THEME_NAME = 'Default Theme'
@@ -43,7 +44,7 @@ export function useThemeRuntime() {
 
   function failToDefault(reason?: unknown) {
     useDefault()
-    if (reason) error.value = reason instanceof Error ? reason.message : String(reason)
+    if (reason) error.value = themeFailureMessage(reason, 'theme.fallback')
   }
 
   return {
