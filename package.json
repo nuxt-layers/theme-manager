@@ -30,7 +30,7 @@
     "generate:theme": "node scripts/generate-theme-api.mjs"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "nuxt": "^4.6.3",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5",
