@@ -17,11 +17,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check_markdown.py
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 26.13.0
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm dev:prepare
-      - run: pnpm check
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm install --frozen-lockfile
+      - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm dev:prepare
+      - run: npm exec --yes --package=corepack@0.36.0 -- corepack pnpm check
