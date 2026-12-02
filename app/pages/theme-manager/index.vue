@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import { themeFailureMessage } from '../../../shared/theme-errors'
 import type { ThemeSummary } from '../../../contracts'
 import { themeDefinitionToRuntime } from '../../../shared/theme-runtime'
 
@@ -35,7 +36,7 @@ async function refresh() {
     themes.value = await management.listThemes()
   }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Failed to load themes.'
+    error.value = themeFailureMessage(cause, 'theme.list-failed')
   }
   finally {
     loading.value = false
@@ -48,7 +49,7 @@ async function selectTheme(id: string) {
     runtime.activate(themeDefinitionToRuntime(theme))
   }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Failed to select theme.'
+    error.value = themeFailureMessage(cause, 'theme.select-failed')
   }
 }
 

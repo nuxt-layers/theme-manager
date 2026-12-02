@@ -8,6 +8,8 @@ Theme Manager is the **only authority** for the effective theme and its token vo
 
 ## Install
 
+Declare `@nuxt-layers/error-normalisation` directly in the host dependencies using the accepted Git commit (currently `github:nuxt-layers/error-normalisation#313246a8dad9ebba384c5ff720d88ffff6e4ce49`, version `0.1.0`). It is a required library peer; the standalone development repository pins the same version as a dev dependency. Retain pnpm supply-chain and frozen-lockfile enforcement.
+
 ```json
 "@nuxt-layers/theme-manager": "github:nuxt-layers/theme-manager#master"
 ```
@@ -59,7 +61,7 @@ Without the actor provider and the authorisation service every `/api/themes*` ca
 | `DELETE /api/themes/:id` | No request body; success response `{ success: true, id: string }` |
 | `/contracts` | `parseThemeDefinition`, `parsePersistedTheme`, `serializeThemeDefinition`, `summarizeTheme`, `themeDefinitionToRuntime`, `createThemeApplication`, the types above, `THEME_MODES` |
 
-Errors are Nitro errors with a status: `400` invalid theme or body, `403` not authorised or a system theme, `404` not found or not readable, `409` the id exists, `413` body over 256 KiB, `503` no store, `500` anything else, including missing actor or authorisation providers.
+Errors are Nitro errors with a normalised public `data` projection (`schemaVersion`, `code`, `category`, `messageKey`, `retry`) and a fixed, source-owned status message. The existing status contract is preserved: `400` invalid theme or body, `403` not authorised or a system theme, `404` not found or not readable, `409` the id exists, `413` body over 256 KiB, `503` no store, `500` anything else, including missing actor or authorisation providers. Raw exceptions, resource identifiers, internal diagnostics and transaction outcomes are not returned. Unreadable and absent themes retain the same `404` response. Failure to load or apply a theme still clears the selected theme and restores the bundled default; management pages show source-owned safe messages. Diagnostic output for server failures contains only the normalised diagnostic projection. Retry guidance is advisory; write outcomes remain unknown unless qualified by the source.
 
 ## Permissions
 

@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import { themeFailureMessage } from '../../../shared/theme-errors'
 import type { ThemeDefinition } from '../../../contracts'
 import type { ConfirmRequest } from '../../components/theme-manager/ThemeConfirmDialog.vue'
 import { assertCompleteThemeVocabulary, completeThemeVocabulary } from '../../../shared/canonical-theme'
@@ -88,7 +89,7 @@ onMounted(async () => {
     theme.value = isNew.value ? await newTheme() : await management.loadTheme(id.value)
   }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Failed to load theme.'
+    error.value = themeFailureMessage(cause, 'theme.load-failed')
   }
   finally {
     pending.value = false
@@ -107,7 +108,7 @@ async function save(next: ThemeDefinition) {
     await navigateTo('/theme-manager')
   }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Failed to save theme.'
+    error.value = themeFailureMessage(cause, 'theme.save-failed')
   }
   finally {
     saving.value = false
@@ -131,7 +132,7 @@ async function remove() {
     await navigateTo('/theme-manager')
   }
   catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Failed to delete theme.'
+    error.value = themeFailureMessage(cause, 'theme.delete-failed')
   }
 }
 
