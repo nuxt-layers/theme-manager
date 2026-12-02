@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { themeHttpError } from '../server/utils/theme-http'
 import {
   clearThemeRepositoryProvider, hasThemeRepository, provideThemeRepository, ThemeStorageUnavailableError, useThemeRepository,
 } from '../server/utils/theme-repository'
@@ -17,8 +17,6 @@ describe('stand-alone Theme Manager (no storage)', () => {
 
   it('fails closed with 503, never an implicit in-memory store', () => {
     expect(() => useThemeRepository()).toThrow(ThemeStorageUnavailableError)
-    // theme-http needs h3 (a Nitro runtime import), so its mapping is checked in source.
-    const http = readFileSync(new URL('../server/utils/theme-http.ts', import.meta.url), 'utf8')
-    expect(http).toContain("ThemeStorageUnavailableError) throw createError({ statusCode: 503")
+    expect(() => themeHttpError(new ThemeStorageUnavailableError())).toThrow(expect.objectContaining({ statusCode: 503, data: expect.objectContaining({ code: 'theme.storage-unavailable', category: 'unavailable' }) }))
   })
 })
