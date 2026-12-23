@@ -135,3 +135,8 @@ Development integration follows current accepted `master`, not historical releas
 ### Message Queue effective-theme binding
 
 The effective-theme discovery interface for the optional Message Queue operator uses the already described SemanticPresentationTheme compatibility 1. Compose Theme Manager's public Nuxt layer once and its published presentation.css, and consume its effective semantic classes through the host's UI composition. No managed-theme store, private provider, test mode, new CSS vocabulary or application-owned replacement theme is required for default presentation. Management remains separately gated; the default is the owner-maintained default and not evidence of managed-theme readiness. MQ headless work has no dependency on this interface. This identifies the versioned presentation-only contract without changing existing consumers.
+
+
+### Privacy effective-theme binding
+
+The optional Privacy GUI uses the same SemanticPresentationTheme compatibility 1 effective-theme discovery and public Nuxt layer/presentation.css as the Message Queue and Booking bindings. The host composes Theme Manager once; Privacy consumes only published semantic token/class vocabulary and the owner-maintained default when no authorised customised theme is selected. Theme management readiness is a separate function, not a prerequisite for owner-default presentation. Never use a private storage/actor provider, independent theme, direct hard-coded override or a test substitute in production. Headless Privacy has no theme dependency. This is a target presentation binding, not a claim that managed-theme composition is implemented or accepted.
