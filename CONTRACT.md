@@ -130,3 +130,8 @@ A screen the host or another layer draws itself must still:
 - Rendering never depends on a store round trip: the default theme is always available.
 
 Development integration follows current accepted `master`, not historical release tags.
+
+
+### Message Queue effective-theme binding
+
+The effective-theme discovery interface for the optional Message Queue operator uses the already described SemanticPresentationTheme compatibility 1. Compose Theme Manager's public Nuxt layer once and its published presentation.css, and consume its effective semantic classes through the host's UI composition. No managed-theme store, private provider, test mode, new CSS vocabulary or application-owned replacement theme is required for default presentation. Management remains separately gated; the default is the owner-maintained default and not evidence of managed-theme readiness. MQ headless work has no dependency on this interface. This identifies the versioned presentation-only contract without changing existing consumers.
