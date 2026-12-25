@@ -31,7 +31,7 @@ The layer owns `public/theme-manager-logo.png`. The distributed package includes
 | `themeManager.creationTemplateId` (`NUXT_PUBLIC_THEME_MANAGER_CREATION_TEMPLATE_ID`) | `''` | Id of a stored theme, readable by the creator, that *Create* copies. Unset, the editor refuses to create (except in test mode) |
 | `themeManager.creationOwnerType` (`NUXT_PUBLIC_THEME_MANAGER_CREATION_OWNER_TYPE`) | `''` | `user`, `group` or `organisation`: the owner type of every new theme |
 | `themeManager.creationOwnerId` (`NUXT_PUBLIC_THEME_MANAGER_CREATION_OWNER_ID`) | `''` | Opaque owner identifier of every new theme; the creator must match it (*You will hit this*) |
-| `active-theme-id` cookie | None | The browser's selected theme: one year, `path=/`, `SameSite=Lax`. Written by Theme Manager when a theme is used, cleared on any failure |
+| `active-theme-id` cookie | None | The browser's selected theme: one year, `path=/`, `SameSite=Lax`. Written by Theme Manager when a theme is used, cleared when restoring it fails (*Selection restoration*) |
 
 The three creation settings are under `runtimeConfig.public`. There are no secrets.
 
@@ -107,7 +107,17 @@ The current implementation has no message catalogue (wording is built in, en-GB)
 
 **Theme visibility**: each theme has `ownership` (`system`, `user`, `group`, `organisation`, with an opaque `ownerId`), `visibility` (`private`, `group`, `organisation`, `shared`, `public`, `system`) and `lifecycle` (`draft`, `published`, `archived`). Theme Manager passes `ownership` and `visibility` to the policy; the host's `isAllowed` decides what each means. `lifecycle` is **not** passed: a policy that depends on it looks the theme up by `resourceId`. For a public seasonal theme, store it `published` with visibility `public`, and let the policy allow `theme.read` to every actor, `actorId: null` included; when the season ends, archive it and have the policy refuse reading it (by its own lifecycle lookup), so readers fall back to the default on their next full load.
 
-**Effective theme and preferences**: the effective theme is, in order, the editor's whole-app preview, then the selected theme (the `active-theme-id` cookie, loaded through `GET /api/themes/:id` and validated by a global route middleware or the client plugin, and applied as `--ui-*` values by the client plugin only, so server-rendered HTML carries the default's values), then the bundled default `theme-manager-default`. Any failure to load, validate or apply clears the selection and shows the default. A loaded theme is not re-checked on later navigation. With no selection, each navigation also clears any preview and error. The selection is per browser; a person's preferred theme across devices is the host's to store, and it hands the id to Theme Manager by setting the cookie. The current implementation has no site-wide default other than the bundled one: to show a seasonal theme to every visitor without a selection, the host sets the cookie itself. Light, dark or system mode is the host's: it sets `html.dark` and handles first paint.
+**Effective theme and preferences**: the effective theme is, in order, the editor's whole-app preview, then the selected theme (the `active-theme-id` cookie, loaded through `GET /api/themes/:id` and validated by a global route middleware or the client plugin, and applied as `--ui-*` values by the client plugin only, so server-rendered HTML carries the default's values), then the bundled default `theme-manager-default`. Any failure to load, validate or apply shows the default; *Selection restoration* says when it also clears the selection. A loaded theme is not re-checked on later navigation. With no selection, each navigation also clears any preview and error. The selection is per browser; a person's preferred theme across devices is the host's to store, and it hands the id to Theme Manager by setting the cookie. The current implementation has no site-wide default other than the bundled one: to show a seasonal theme to every visitor without a selection, the host sets the cookie itself. Light, dark or system mode is the host's: it sets `html.dark` and handles first paint.
+
+## Selection restoration
+
+**Required behaviour** (the conceptual design):
+
+- the selected theme is loaded with the authority of the person making the request, never more and never that of another visitor;
+- a failure during server rendering shows the default, sets no error and **keeps** the `active-theme-id` cookie; the browser then tries again;
+- only a failure in the browser, where the request carries the person's own credentials, clears the selection.
+
+**Current implementation: does not meet this.** During server rendering the theme is loaded with an internal request that does not forward the visitor's cookies or headers. A theme that only a signed-in person may read is refused, and the selection is cleared. Until this is fixed, a host that needs selections to persist lets visitors read every selectable theme, or does not server-render the application (`ssr: false`). Neither has been verified by a test.
 
 ## Headless surface
 
@@ -124,7 +134,7 @@ A screen the host or another layer draws itself must still:
 ## You will hit this
 
 - Theme ids are `^[a-z0-9-]{1,64}$`; the editor makes `theme-<uuid>`. `ownerId` is opaque, at most 256 characters, and required unless the owner is `system`.
-- During server rendering the selected theme is loaded with an internal request that does not forward the visitor's cookies or headers. A theme that only a signed-in person may read is therefore refused there, and the fallback clears the selection.
+- A selected theme that only a signed-in person may read is currently lost on a server-rendered page load (*Selection restoration*).
 - System themes (the default and any `ownerType` or `visibility` of `system`) ship with a release and are never created, edited or deleted: `403`.
 - Creating needs `theme.create` **and** the actor to own the theme (`actorId`, a `groupIds` or an `organisationIds` entry equal to `ownerId`). The current implementation takes the owner from the three creation settings, so every new theme has the same owner.
 - `getActorContext()` takes no argument: the provider reads the current request itself, for example through Nitro's `useEvent()` with `nitro.experimental.asyncContext`.
